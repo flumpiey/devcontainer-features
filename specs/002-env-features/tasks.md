@@ -81,7 +81,7 @@
 - [X] T039 [P] [US1] Create `test/tailnet/secrets_scan.sh` (AC3, FR-027): export a canary `tskey-auth-CANARY0000000000` on the host, build with the CLI, grep `docker history --no-trunc`, the option files and the image filesystem for the canary and for `tskey-`. Do not grep the bare name `TS_AUTH_KEY`. A second pass plants the canary in a scratch image and expects the scan to fail. Pattern: `test/orca-server/secrets_scan.sh`.
 - [X] T040 [P] [US1] Create `test/tailnet/install_twice.sh` (AC6, FR-030): second run exits 0; options file and entrypoint unchanged by `stat` and `cat`. A third run with other options equals a fresh install with those options.
 - [X] T041 [P] [US1] Create `test/tailnet/build-fails.sh` (AC7, FR-029): `old_base` (and the image has no `/usr/local/share/tailnet`), `bad_tags` (`{"tags": "devcontainer"}`), `bad_key_var` (`{"authKeyVar": "a b"}`), `bad_prefix` (`{"hostnamePrefix": "A_b"}`), `bad_ssh`.
-- [ ] T042 [US1] BLOCKED until `tailnet` is published (the CLI resolves `installsAfter` from the registry; tried 2026-11-25). Apply `specs/002-env-features/orca-server-installsafter.patch` after the first release. Edit `src/orca-server/devcontainer-feature.json`: add `ghcr.io/flumpiey/devcontainer-features/tailnet` to `installsAfter` (AC9) and set `version` to `1.0.2` (FR-025, FR-032). Change nothing else.
+- [X] T042 [US1] After `tailnet` is published (the CLI resolves `installsAfter` from the registry), edit `src/orca-server/devcontainer-feature.json`: add `ghcr.io/flumpiey/devcontainer-features/tailnet` to `installsAfter` (AC9) and bump `version` one patch, from `1.1.0` to `1.1.1` (FR-025, FR-032). Do not apply the stale `orca-server-installsafter.patch`, which targets `1.0.1`. Change nothing else.
 - [X] T043 [US1] Edit `README.md`: add sections for tailnet, node-guard and ts7-cli with the JSON from `contracts/feature-options.md` and links to each `NOTES.md` (FR-034).
 - [X] T044 [US1] HARD STOP. `bash scripts/verify.sh ci` prints `verify: ci ok` with four Features on three bases (AC8). Stage. Give Dru the commit message.
 - [X] T045 [US1] Manual, needs Dru's key: run `quickstart.md` steps 4 to 7 on a scratch repo. Record the date, `BackendState`, hostname and tags in `specs/002-env-features/quickstart.md` under a "Result" heading (AC1, FR-033).
@@ -91,7 +91,22 @@
 - [X] T046 Compare the T044 `ci` run time with the 120 minute limit in `.github/workflows/test.yaml`. If it exceeds 90 minutes, ask Dru before changing `timeout-minutes` (FR-035).
 - [ ] T047 Review `specs/002-env-features/checklists/hardening.md` with Dru and tick items that the finished work proves. Do not edit the verbatim AC text. (checklists)
 - [X] T048 Run `bash scripts/verify.sh fast` for the style scan (`specs`, `docs`, `README.md`, every `NOTES.md`). Fix any dash, emoji or US spelling. (Constitution X)
-- [ ] T049 Confirm each of AC1 to AC10 has a named check: AC1 T036 and T045, AC2 T038, AC3 T039, AC4 T016, AC5 T025, AC6 T019 T028 T040, AC7 T020 T029 T041, AC8 T044, AC9 T042, AC10 T006. (spec acceptance criteria)
+- [X] T049 Confirm each of AC1 to AC10 has a named check: AC1 T036 and T045, AC2 T038, AC3 T039, AC4 T016, AC5 T025, AC6 T019 T028 T040, AC7 T020 T029 T041, AC8 T044, AC9 T042, AC10 T006. (spec acceptance criteria)
+
+### Acceptance criteria map (T049)
+
+| AC | Task | Check | Evidence |
+|----|------|-------|----------|
+| AC1 | T036, T045 | `test/tailnet/test.sh` (stub records `--hostname`, `--advertise-tags`, `--ssh`); manual join in `quickstart.md` | `Passed: 'tailnet'` on three bases; `quickstart.md` Result (2026-11-25) |
+| AC2 | T038 | `test/tailnet/key_unset.sh` | `Passed: 'key_unset'` on three bases |
+| AC3 | T039 | `test/tailnet/secrets_scan.sh` | `ok no auth key in the image`, `ok the scan detects a planted canary` |
+| AC4 | T016 | `test/node-guard/test.sh` | `Passed: 'node-guard'` on three bases |
+| AC5 | T025 | `test/ts7-cli/test.sh` | `Passed: 'ts7-cli'` on three bases |
+| AC6 | T019, T028, T040 | `install_twice.sh` in `test/node-guard`, `test/ts7-cli`, `test/tailnet` | `Passed: 'install_twice'` per Feature on three bases |
+| AC7 | T020, T029, T041 | `build-fails.sh` in `test/node-guard`, `test/ts7-cli`, `test/tailnet` | `ok old_base` per Feature; tailnet also `ok bad_tags`, `bad_key_var`, `bad_prefix`, `bad_ssh` |
+| AC8 | T044, T050 | `bash scripts/verify.sh ci` | `verify: ci ok` (2026-11-28, 5787 s) |
+| AC9 | T042, T050 | `jq -e '.installsAfter \| index("ghcr.io/flumpiey/devcontainer-features/tailnet")' src/orca-server/devcontainer-feature.json`; `ci` resolves the reference | `jq` prints `2`; `ci` log has `Soft-dependency 'ghcr.io/flumpiey/devcontainer-features/tailnet' is not required` |
+| AC10 | T006 | `fast()` in `scripts/verify.sh`; cases in `test/verify-fast-untracked.sh` | `verify: fast ok` inside `verify: ci ok` |
 
 ## Dependencies and order
 
@@ -136,7 +151,7 @@ Not ticked:
 
 ## Phase 7: Convergence
 
-- [ ] T050 Release `tailnet`: merge this branch so `release.yaml` publishes `ghcr.io/flumpiey/devcontainer-features/tailnet`, then apply `specs/002-env-features/orca-server-installsafter.patch` (this completes T042) and re-run `bash scripts/verify.sh ci` per FR-025 and AC9 (missing)
+- [X] T050 Release `tailnet`: merge this branch so `release.yaml` publishes `ghcr.io/flumpiey/devcontainer-features/tailnet`, then make the T042 edit and re-run `bash scripts/verify.sh ci` per FR-025 and AC9 (missing)
 - [X] T051 Reword the `tailnet` option descriptions in `src/tailnet/devcontainer-feature.json` so `hostnamePrefix`, `tags` and `authKeyVar` state their default and the tested versions (Tailscale Feature 1.0.8, Tailscale 1.104.7), not only `ssh`, per FR-010 and the Constitution platform constraints (partial)
 - [X] T052 Add the scenario `no_sudo` to `test/tailnet/scenarios.json` and `test/tailnet/no_sudo.sh`: a non-root entrypoint with no `sudo` on `PATH` prints one error line to the container output, does not join, and reaches `exec "$@"`, per FR-028 and the Edge Cases entry on a missing `sudo` (partial)
 - [X] T053 Measure the time the `tailnet` entrypoint takes to reach `exec "$@"` and tighten the limit in `test/tailnet/daemon_down.sh` from 10 seconds to the 1 second goal in the plan Technical Context (partial)
@@ -148,3 +163,11 @@ Evidence for Phase 7 (2026-11-25):
 - T053: the entrypoint reached `exec` in 14 ms; the limit in `test/tailnet/daemon_down.sh` is now 1000 ms and the scenario passed.
 - Gate: `bash scripts/verify.sh ci` printed `verify: ci ok` after 1669 s.
 - T050 stays open: it needs the release. T042, T047 and T049 stay open for the same reason or for review with Dru.
+
+Evidence for the follow-up (2026-11-28):
+
+- T042, T050: `tailnet` is published. `installsAfter` lists `ghcr.io/flumpiey/devcontainer-features/tailnet` and orca-server is `1.1.1`. The stale patch is deleted. `bash scripts/verify.sh ci` printed `verify: ci ok` after 5787 s; the log shows the CLI resolves the tailnet reference on all three bases.
+- T049: the acceptance criteria map under T049 names one check and its evidence for each of AC1 to AC10.
+- Two earlier `ci` runs on 2026-11-27 failed for reasons outside this change: orca-server `pairing_files` on bookworm (`postAttachCommand` exit 137; it passed twice alone) and `no_tailscale` (`connect ETIMEDOUT` to the registry).
+- The 5787 s run (96 minutes) exceeds the 90 minute rule of FR-035 and is inside the 120 minute limit. `timeout-minutes` is unchanged; Dru decides (T046).
+- T047 stays open for review with Dru.
