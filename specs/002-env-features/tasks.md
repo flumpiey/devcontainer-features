@@ -89,7 +89,7 @@
 ## Phase 6: Polish and cross-cutting (US4 close-out)
 
 - [X] T046 Compare the T044 `ci` run time with the 120 minute limit in `.github/workflows/test.yaml`. If it exceeds 90 minutes, ask Dru before changing `timeout-minutes` (FR-035).
-- [ ] T047 Review `specs/002-env-features/checklists/hardening.md` with Dru and tick items that the finished work proves. Do not edit the verbatim AC text. (checklists)
+- [X] T047 Review `specs/002-env-features/checklists/hardening.md` with Dru and tick items that the finished work proves. Do not edit the verbatim AC text. (checklists)
 - [X] T048 Run `bash scripts/verify.sh fast` for the style scan (`specs`, `docs`, `README.md`, every `NOTES.md`). Fix any dash, emoji or US spelling. (Constitution X)
 - [X] T049 Confirm each of AC1 to AC10 has a named check: AC1 T036 and T045, AC2 T038, AC3 T039, AC4 T016, AC5 T025, AC6 T019 T028 T040, AC7 T020 T029 T041, AC8 T044, AC9 T042, AC10 T006. (spec acceptance criteria)
 
@@ -170,4 +170,4 @@ Evidence for the follow-up (2026-11-28):
 - T049: the acceptance criteria map under T049 names one check and its evidence for each of AC1 to AC10.
 - Two earlier `ci` runs on 2026-11-27 failed for reasons outside this change: orca-server `pairing_files` on bookworm (`postAttachCommand` exit 137; it passed twice alone) and `no_tailscale` (`connect ETIMEDOUT` to the registry).
 - The 5787 s run (96 minutes) exceeds the 90 minute rule of FR-035 and is inside the 120 minute limit. Dru decided on 2026-11-28 to keep `timeout-minutes` at 120 (T046).
-- T047 stays open for review with Dru.
+- T047: Dru approved the review of `checklists/hardening.md` on 2026-11-29. All 31 items are ticked.
