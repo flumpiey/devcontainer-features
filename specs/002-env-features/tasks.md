@@ -168,6 +168,6 @@ Evidence for the follow-up (2026-11-28):
 
 - T042, T050: `tailnet` is published. `installsAfter` lists `ghcr.io/flumpiey/devcontainer-features/tailnet` and orca-server is `1.1.1`. The stale patch is deleted. `bash scripts/verify.sh ci` printed `verify: ci ok` after 5787 s; the log shows the CLI resolves the tailnet reference on all three bases.
 - T049: the acceptance criteria map under T049 names one check and its evidence for each of AC1 to AC10.
-- Two earlier `ci` runs on 2026-11-27 failed for reasons outside this change: orca-server `pairing_files` on bookworm (`postAttachCommand` exit 137; it passed twice alone) and `no_tailscale` (`connect ETIMEDOUT` to the registry).
+- Two earlier `ci` runs on 2026-11-27 failed. Run 1: orca-server `pairing_files` on bookworm (`postAttachCommand` exit 137). It passed twice alone and passed in the full run. The cause is not known and needs a follow-up. Run 2: `no_tailscale` (`connect ETIMEDOUT` during a manifest fetch), a network timeout.
 - The 5787 s run (96 minutes) exceeds the 90 minute rule of FR-035 and is inside the 120 minute limit. Dru decided on 2026-11-28 to keep `timeout-minutes` at 120 (T046).
 - T047: Dru approved the review of `checklists/hardening.md` on 2026-11-29. All 31 items are ticked.
