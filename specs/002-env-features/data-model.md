@@ -83,7 +83,7 @@ Files: `ts7-cli.prefix` `/usr/local/share/ts7-cli/` (npm prefix, removed and reb
 
 ## orca-server (edit only)
 
-`installsAfter` gains `ghcr.io/flumpiey/devcontainer-features/tailnet`. `version` goes from `1.0.1` to `1.0.2`. No other line changes.
+`installsAfter` gains `ghcr.io/flumpiey/devcontainer-features/tailnet`. `version` goes from `1.1.0` to `1.1.1`. No other line changes.
 
 ## verify.sh (edit only)
 

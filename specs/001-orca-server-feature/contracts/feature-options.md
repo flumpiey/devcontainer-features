@@ -1,6 +1,6 @@
 # Contract: Feature options
 
-Feature id `orca-server`, version `1.1.0`, `ghcr.io/flumpiey/devcontainer-features/orca-server`.
+Feature id `orca-server`, version `1.1.1`, `ghcr.io/flumpiey/devcontainer-features/orca-server`.
 
 | Option | Type | Default | Environment variable in `install.sh` |
 |--------|------|---------|--------------------------------------|
@@ -17,7 +17,7 @@ Feature id `orca-server`, version `1.1.0`, `ghcr.io/flumpiey/devcontainer-featur
 
 Feature metadata:
 
-- `installsAfter`: `ghcr.io/tailscale/codespace/tailscale`, `ghcr.io/devcontainers-extra/features/tailscale`
+- `installsAfter`: `ghcr.io/tailscale/codespace/tailscale`, `ghcr.io/devcontainers-extra/features/tailscale`, `ghcr.io/flumpiey/devcontainer-features/tailnet`
 - `entrypoint`: `/usr/local/share/orca-server/entrypoint.sh`
 - `postAttachCommand`: `/usr/local/bin/orca-server show --attach`
 - `mounts`: `{"source": "orca-server-data-${devcontainerId}", "target": "/var/lib/orca-server", "type": "volume"}`

@@ -14,7 +14,7 @@ Findings that override the plan input (details in `docs/analysis/261123-env-feat
 2. The upstream Tailscale Feature already runs a blocking `tailscale up --accept-routes` when `TS_AUTH_KEY` is set. tailnet must re-run `up --reset` with hostname, tags and SSH. It does not declare `capAdd` (the upstream Feature does).
 3. `typescript@7.0.2` ships the binary `tsc`. A global install would shadow the repo's `tsc`. ts7-cli uses a private prefix and the command `tsc7`.
 4. Jest has no worker-count variable. The worker limit is `VITEST_MAX_WORKERS=1`.
-5. orca-server needs `version` 1.0.1 to 1.0.2 as well as the `installsAfter` line, or the change does not publish. The spec now says so (FR-025, Scope).
+5. orca-server needs `version` 1.1.0 to 1.1.1 as well as the `installsAfter` line, or the change does not publish. The spec now says so (FR-025, Scope).
 6. Both `dependsOn` entries float by default (Tailscale `latest`, Node `lts`). The plan pins `version` in each (Tailscale 1.104.7, Node 26.13.1) and `verify.sh fast` enforces it (FR-031).
 7. `tailscale up --auth-key=file:<path>` is supported (`up.go` line 102), so the key stays off the command line (research R3).
 8. The tailnet stub lives in `test/tailnet/stub/`. `test/_global/` stays unchanged.
@@ -80,7 +80,7 @@ docs/analysis/261123-env-features.md
 
 ```text
 src/
-├── orca-server/devcontainer-feature.json   # edit: installsAfter line, version 1.0.2
+├── orca-server/devcontainer-feature.json   # edit: installsAfter line, version 1.1.1
 ├── tailnet/        {devcontainer-feature.json, install.sh, entrypoint.sh, NOTES.md}
 ├── node-guard/     {devcontainer-feature.json, install.sh, NOTES.md}
 └── ts7-cli/        {devcontainer-feature.json, install.sh, NOTES.md}
@@ -152,7 +152,7 @@ Files: `src/tailnet/*`, `test/tailnet/*`, `test/_global/tailscale_stub/*`, `src/
 4. `test.sh` and `scenarios.json` cover: AC1 arguments (hostname, tags, `--ssh`) with the stub; AC2 (key unset, one log line, shell opens); spaces and capitals in the folder name; already up under another hostname; `tailscaled` down (stub exits 1) still reaches `exec`; custom `authKeyVar`.
 5. `secrets_scan.sh` (AC3, FR-027): export a canary `tskey-auth-CANARY...` in the host environment, build, grep `docker history --no-trunc`, the options file and the image for the canary and for `tskey-`. A second pass plants the canary in a file in a scratch image and expects the scan to fail.
 6. `install_twice.sh` (AC6), `build-fails.sh` (AC7 and option errors).
-7. orca-server: add the `installsAfter` entry (AC9) and set `version` to 1.0.2. Nothing else.
+7. orca-server: add the `installsAfter` entry (AC9) and set `version` to 1.1.1. Nothing else.
 8. README: add three sections.
 
 Hard stop: `bash scripts/verify.sh ci` prints `verify: ci ok` with four Features on three bases (AC8). The manual steps in `quickstart.md` prove AC1 once.
@@ -163,7 +163,7 @@ Hard stop: `bash scripts/verify.sh ci` prints `verify: ci ok` with four Features
 - Measured 2026-11-25: `bash scripts/verify.sh ci` with orca-server only took 924 seconds (15.4 minutes), run after the slice 1 edits; the work is the same as before them. Four Features give about 62 minutes if run time scales with Feature count, inside the 120 minute limit.
 - `ci` run time grows about fourfold for the scenario part. The 120 minute job limit in `test.yaml` may not hold. Slice 4 measures it and FR-035 sets the rule: above 90 minutes, Dru approves any change to the limit.
 - `${containerWorkspaceFolderBasename}` in a Feature `containerEnv` is likely, not proven. Slice 4 tests it and falls back to `/workspaces/*`.
-- The devcontainer CLI resolves every `installsAfter` reference from the registry (`Could not resolve Feature manifest`). orca-server cannot name `tailnet` until `tailnet` is published, or its tests fail. Slice 4 therefore leaves orca-server unchanged. The edit is saved as `orca-server-installsafter.patch` and lands in a second change, after the release that first publishes `tailnet`.
+- The devcontainer CLI resolves every `installsAfter` reference from the registry (`Could not resolve Feature manifest`). orca-server cannot name `tailnet` until `tailnet` is published, or its tests fail. Slice 4 therefore leaves orca-server unchanged. The edit lands in a second change, after the release that first publishes `tailnet`.
 - A tagged join needs `tag:devcontainer` in the tailnet policy with the right tag owners. Out of scope, and the log shows the refusal.
 
 ## Complexity Tracking
