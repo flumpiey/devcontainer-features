@@ -106,7 +106,7 @@
 | AC7 | T020, T029, T041 | `build-fails.sh` in `test/node-guard`, `test/ts7-cli`, `test/tailnet` | `ok old_base` per Feature; tailnet also `ok bad_tags`, `bad_key_var`, `bad_prefix`, `bad_ssh` |
 | AC8 | T044, T050 | `bash scripts/verify.sh ci` | `verify: ci ok` (2026-11-28, 5787 s) |
 | AC9 | T042, T050 | `jq -e '.installsAfter \| index("ghcr.io/flumpiey/devcontainer-features/tailnet")' src/orca-server/devcontainer-feature.json`; `ci` resolves the reference | `jq` prints `2`; `ci` log has `Soft-dependency 'ghcr.io/flumpiey/devcontainer-features/tailnet' is not required` |
-| AC10 | T006 | `fast()` in `scripts/verify.sh`; cases in `test/verify-fast-untracked.sh` | `verify: fast ok` inside `verify: ci ok` |
+| AC10 | T006 | `release.yaml` runs on each push to `main` with no `paths` filter; `fast()` in `scripts/verify.sh` rejects a `paths` filter without `src/**`; cases in `test/verify-fast-untracked.sh` | `verify: fast ok` inside `verify: ci ok` |
 
 ## Dependencies and order
 
