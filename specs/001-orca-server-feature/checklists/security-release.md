@@ -72,7 +72,7 @@
 - [x] CHK041 Is package visibility required to be public, given that new GHCR packages are private by default and consumers cannot pull private Features? [Gap, Spec FR-021] Evidence: spec FR-026, Decision 19 and AC 17.
 - [x] CHK042 Is "a push to main that changes the Feature version" defined precisely, including what happens when the version is unchanged? [Ambiguity, Spec FR-021] Evidence: spec FR-021 defines the trigger (changes under `src/orca-server/`) and says an unchanged version is skipped and the run succeeds.
 - [x] CHK043 Is publishing required to depend on a passing test run? [Gap, Plan Slice 5] Evidence: spec FR-021 says publish only after the test workflow passes.
-- [x] CHK044 Are the generated README and its pull request required to pass the same checks as other changes? [Gap, Spec FR-021] Evidence: spec FR-021 says Dru runs `bash scripts/verify.sh ci` on the README pull request branch, because `GITHUB_TOKEN` pull requests start no workflow.
+- [x] CHK044 Are the generated README and its pull request required to pass the same checks as other changes? [Gap, Spec FR-021] Evidence: spec FR-021 says Dru approves the waiting workflow runs, waits for the checks to pass, and runs `bash scripts/verify.sh ci` on the README pull request branch.
 - [x] CHK045 Is the minimum permission for `test.yaml` stated (read only, no secrets on fork pull requests)? [Gap, Plan Slice 4] Evidence: spec FR-030 says `contents: read` only and no secret.
 - [x] CHK046 Is a rollback or withdrawal path defined for a bad published version? [Gap, Recovery] Evidence: spec FR-031 and tasks T049 define withdrawal by a fixed patch version and the package version deletion steps.
 

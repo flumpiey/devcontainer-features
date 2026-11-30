@@ -39,7 +39,7 @@ Expected: exit 0 on `base:bookworm`, `base:jammy` and `base:noble` (criteria 1 t
 1. Bump `version` in `src/orca-server/devcontainer-feature.json`.
 2. Push to `main`.
 3. Check `ghcr.io/flumpiey/devcontainer-features/orca-server:1` exists.
-4. Run `bash scripts/verify.sh ci` on the generated README pull request branch, then merge it.
+4. On the generated README pull request, select **Approve workflows to run** and wait for the checks to pass. Run `bash scripts/verify.sh ci` on its branch, then merge it.
 5. First publish only: on GitHub, open the package `orca-server`, Package settings, Change visibility, Public.
 6. Check criterion 17 with no credentials:
 
