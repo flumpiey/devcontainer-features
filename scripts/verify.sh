@@ -78,7 +78,7 @@ lint() {
 fast() {
   local f id all
   # Tracked files only.
-  mapfile -t all < <(git ls-files)
+  mapfile -d '' -t all < <(git ls-files -z)
   lint "${all[@]}"
 
   local install json opt name const ref ver
