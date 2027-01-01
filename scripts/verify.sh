@@ -2,6 +2,9 @@
 # scripts/verify.sh
 # Usage: bash scripts/verify.sh {fast|push|ci}
 set -euo pipefail
+#   fast [files]  lint the given files, or every tracked file plus the structural checks
+#   push          fast, then the default test of each Feature changed since VERIFY_BASE (default: merge base with origin/main)
+#   ci            fast, then the full matrix. With VERIFY_BASE set, only the Features changed since it
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -27,8 +30,9 @@ constant_name() {
   printf 'DEFAULT_%s' "$(sed -E 's/([a-z0-9])([A-Z])/\1_\2/g' <<<"$1" | tr '[:lower:]' '[:upper:]')"
 }
 
-fast() {
-  local tool d f id
+# Format and lint the given files. Paths that no longer exist are skipped.
+lint() {
+  local tool f
   for tool in shellcheck shfmt jq grep; do
     command -v "$tool" >/dev/null || {
       echo "verify: error: missing tool: $tool" >&2
@@ -36,18 +40,20 @@ fast() {
     }
   done
 
-  # Check only the paths that exist, so fast passes before src/ exists.
-  local dirs=()
-  for d in scripts test src; do
-    if [ -d "$d" ]; then dirs+=("$d"); fi
+  # Bash scripts without a .sh suffix: one extensionless file per Feature, and the Tailscale stubs.
+  local sh_re='^(scripts|test|src)/.*\.sh$|^src/[^/]+/[^/.]+$|^test/.*/tailscale$'
+  local sh_files=() targets=()
+  for f in "$@"; do
+    [ -f "$f" ] || continue
+    if [[ "$f" =~ $sh_re ]]; then sh_files+=("$f"); fi
+    case "$f" in
+    *.json) jq empty "$f" || problem "invalid JSON: $f" ;;
+    esac
+    case "$f" in
+    docs/* | specs/* | README.md | src/*/NOTES.md) targets+=("$f") ;;
+    esac
   done
-  local sh_files=()
-  if [ "${#dirs[@]}" -gt 0 ]; then
-    mapfile -t sh_files < <(
-      # Tracked files only. Bash scripts without a .sh suffix: one extensionless file per Feature, and the Tailscale stubs.
-      git ls-files -- "${dirs[@]}" | grep -E '\.sh$|^src/[^/]+/[^/.]+$|^test/.*/tailscale$' | sort
-    )
-  fi
+
   if [ "${#sh_files[@]}" -gt 0 ]; then
     shellcheck "${sh_files[@]}" || status=1
     shfmt -d -i 2 "${sh_files[@]}" || status=1
@@ -57,9 +63,23 @@ fast() {
     done
   fi
 
-  while IFS= read -r -d '' f; do
-    jq empty "$f" || problem "invalid JSON: $f"
-  done < <(git ls-files -z -- '*.json')
+  # Style scan. The word list lives here, and this file is not scanned.
+  if [ "${#targets[@]}" -gt 0 ]; then
+    # Bytes: en dash, em dash, symbol and emoji ranges, emoji variation selector.
+    if LC_ALL=C grep -nHP '\xE2\x80[\x93\x94]|\xE2[\x98-\x9D]|\xE2\xAD|\xF0\x9F|\xEF\xB8\x8F' "${targets[@]}"; then
+      problem "en dash, em dash or emoji found (above)"
+    fi
+    if grep -niHE '\b(color|behavior|organiz|analyz|center|favorite|initializ|optimiz|catalog|recogniz)' "${targets[@]}"; then
+      problem "US spelling found (above)"
+    fi
+  fi
+}
+
+fast() {
+  local f id all
+  # Tracked files only.
+  mapfile -t all < <(git ls-files)
+  lint "${all[@]}"
 
   local install json opt name const ref ver
   while IFS= read -r id; do
@@ -98,24 +118,6 @@ fast() {
     problem "$release has a paths filter that does not list src/**"
   fi
 
-  # Style scan. The word list lives here, and this file is not scanned.
-  local targets=()
-  for d in docs specs README.md; do
-    if [ -e "$d" ]; then targets+=("$d"); fi
-  done
-  if [ -d src ]; then
-    while IFS= read -r -d '' f; do targets+=("$f"); done < <(find src -name NOTES.md -print0)
-  fi
-  if [ "${#targets[@]}" -gt 0 ]; then
-    # Bytes: en dash, em dash, symbol and emoji ranges, emoji variation selector.
-    if LC_ALL=C grep -rnP '\xE2\x80[\x93\x94]|\xE2[\x98-\x9D]|\xE2\xAD|\xF0\x9F|\xEF\xB8\x8F' "${targets[@]}"; then
-      problem "en dash, em dash or emoji found (above)"
-    fi
-    if grep -rniE '\b(color|behavior|organiz|analyz|center|favorite|initializ|optimiz|catalog|recogniz)' "${targets[@]}"; then
-      problem "US spelling found (above)"
-    fi
-  fi
-
   return "$status"
 }
 
@@ -148,22 +150,70 @@ scenarios() {
   rm -rf "$tmp"
 }
 
+# Sets ids (Features to test) and global (run test/_global) from the files changed between $1 and HEAD.
+# No $1 selects everything. A path that is not listed here also selects everything.
+select_features() {
+  mapfile -t ids < <(features)
+  global=1
+  if [ -z "${1:-}" ]; then return 0; fi
+  # An assignment, so that a bad base stops the script instead of selecting nothing.
+  local changed f id picked=()
+  changed="$(git diff --name-only --no-renames "$1" HEAD)"
+  global=0
+  while IFS= read -r f; do
+    case "$f" in
+    '' | src/*/README.md | src/*/NOTES.md) ;;
+    src/*/* | test/*/*)
+      id="${f#*/}"
+      picked+=("${id%%/*}")
+      global=1
+      ;;
+    *.md | LICENSE | .gitignore | docs/* | specs/* | .specify/* | .claude/* | .serena/*) ;;
+    lefthook.yml | package.json | pnpm-lock.yaml | commitlint.config.mjs) ;;
+    scripts/commit-msg.sh | scripts/worktree-setup.sh | test/verify-fast-untracked.sh) ;;
+    .github/workflows/pr-hygiene.yml | .github/workflows/release.yaml) ;;
+    *)
+      global=1
+      return 0
+      ;;
+    esac
+  done <<<"$changed"
+  local all=("${ids[@]}")
+  ids=()
+  for id in "${all[@]}"; do
+    if [[ " ${picked[*]} " == *" $id "* ]]; then ids+=("$id"); fi
+  done
+}
+
 case "${1:-}" in
-fast) fast ;;
+fast)
+  shift
+  if [ "$#" -gt 0 ]; then
+    lint "$@"
+    [ "$status" = 0 ] || exit "$status"
+  else
+    fast
+  fi
+  set -- fast
+  ;;
 push)
   fast
-  while IFS= read -r id; do default_test "$id" bookworm; done < <(features)
+  base_ref="${VERIFY_BASE:-$(git merge-base origin/main HEAD)}"
+  select_features "$base_ref"
+  echo "verify: Features to test: ${ids[*]:-none}"
+  for id in "${ids[@]}"; do default_test "$id" bookworm; done
   ;;
 ci)
   fast
-  mapfile -t ids < <(features)
+  select_features "${VERIFY_BASE:-}"
+  echo "verify: Features to test: ${ids[*]:-none}"
   for base in "${BASES[@]}"; do
     for id in "${ids[@]}"; do
       default_test "$id" "$base"
       scenarios "$id" "$base"
     done
   done
-  dc features test -p . --global-scenarios-only
+  if [ "$global" = 1 ]; then dc features test -p . --global-scenarios-only; fi
   # Host-side tests, run where a Feature has them.
   for id in "${ids[@]}"; do
     for script in build-fails.sh secrets_scan.sh; do
@@ -172,7 +222,7 @@ ci)
   done
   ;;
 *)
-  echo "usage: bash scripts/verify.sh {fast|push|ci}" >&2
+  echo "usage: bash scripts/verify.sh {fast [files]|push|ci}" >&2
   exit 2
   ;;
 esac
