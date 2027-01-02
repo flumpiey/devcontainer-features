@@ -1,7 +1,11 @@
 pre-commit:
   commands:
     verify-fast:
-      run: bash scripts/verify.sh fast
+      run: bash scripts/verify.sh fast {staged_files}
+pre-push:
+  commands:
+    verify-push:
+      run: bash scripts/verify.sh push
 commit-msg:
   piped: true
   commands:
@@ -10,4 +14,4 @@ commit-msg:
       run: bash scripts/commit-msg.sh
     commitlint:
       priority: 2
-      run: npx --no -- commitlint --edit
+      run: pnpm exec commitlint --edit
